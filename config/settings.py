@@ -80,6 +80,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+STRIPE_API_KEY = os.getenv("STRIPE_API_KEY")
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
