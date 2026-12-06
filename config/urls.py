@@ -23,7 +23,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # path("users/", include("users.urls", namespace="users")),
+    path("materials/", include("materials.urls", namespace="materials")),
+    path("users/", include("users.urls", namespace="users")),
 ]
 
 # Чтобы в режиме разработки (DEBUG = True) корректно отображались загруженные пользователями аватарки или картинки
