@@ -1,7 +1,11 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.filters import OrderingFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
 
 from users.models import Payment, User
 from users.permissions import IsSelf
@@ -11,6 +15,7 @@ from users.services import (
     create_stripe_price,
     create_stripe_product,
     create_stripe_session,
+    retrieve_stripe_session,
 )
 
 
@@ -75,3 +80,24 @@ class PaymentCreateAPIView(generics.CreateAPIView):
             payment.session_id = session_id
             payment.payment_link = payment_link
             payment.save()
+
+
+class PaymentStatusAPIView(APIView):
+    @extend_schema(
+        summary="Проверка статуса платежа в Stripe",
+        responses={200: PaymentSerializer},
+    )
+    def get(self, request, pk):
+        payment = get_object_or_404(Payment, pk=pk, user=request.user)
+        if not payment.session_id:
+            return Response(
+                {"detail": "Для данного платежа не создана сессия Stripe."},
+                status=400,
+            )
+
+        payment_status = retrieve_stripe_session(payment.session_id)
+        payment.payment_status = payment_status
+        payment.save()
+
+        serializer = PaymentSerializer(payment)
+        return Response(serializer.data)

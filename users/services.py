@@ -28,3 +28,9 @@ def create_stripe_session(price_id):
         mode="payment",
     )
     return session.id, session.url
+
+
+def retrieve_stripe_session(session_id):
+    """Получает статус сессии оплаты из Stripe."""
+    session = stripe.checkout.Session.retrieve(session_id)
+    return session.payment_status

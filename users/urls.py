@@ -11,6 +11,7 @@ from users.views import (
     UserRetrieveAPIView,
     UserUpdateAPIView,
     PaymentCreateAPIView,
+    PaymentStatusAPIView,
 )
 
 app_name = UsersConfig.name
@@ -28,5 +29,6 @@ urlpatterns = [
     # Платежи
     path("payments/", PaymentListAPIView.as_view(), name="payment_list"),
     path("payments/create/", PaymentCreateAPIView.as_view(), name="payment_create"),
+    path("payments/<int:pk>/status/", PaymentStatusAPIView.as_view(), name="payment_status"),
 
 ]
