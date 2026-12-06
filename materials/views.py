@@ -8,6 +8,8 @@ from materials.models import Course, Lesson, Subscription
 from materials.paginators import MaterialsPagination
 from materials.serializers import CourseSerializer, LessonSerializer
 from users.permissions import IsModer, IsOwner
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers as drf_serializers
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -76,9 +78,23 @@ class LessonDestroyAPIView(generics.DestroyAPIView):
     permission_classes = [IsAuthenticated, ~IsModer, IsOwner]
 
 
+class SubscriptionRequestSerializer(drf_serializers.Serializer):
+    course_id = drf_serializers.IntegerField(help_text="ID курса для подписки/отписки")
+
+
+class SubscriptionResponseSerializer(drf_serializers.Serializer):
+    message = drf_serializers.CharField()
+
+
 class SubscriptionAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        summary="Управление подпиской на курс",
+        description="Добавляет подписку на курс, если её нет, или удаляет, если она уже оформлена.",
+        request=SubscriptionRequestSerializer,
+        responses={200: SubscriptionResponseSerializer},
+    )
     def post(self, request, *args, **kwargs):
         user = request.user
         course_id = request.data.get("course_id")
