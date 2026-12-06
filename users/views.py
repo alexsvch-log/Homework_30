@@ -7,6 +7,12 @@ from users.models import Payment, User
 from users.permissions import IsSelf
 from users.serializers import PaymentSerializer, UserPublicSerializer, UserSerializer
 
+from users.services import (
+    create_stripe_price,
+    create_stripe_product,
+    create_stripe_session,
+)
+
 
 class UserCreateAPIView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -46,3 +52,26 @@ class PaymentListAPIView(generics.ListAPIView):
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_fields = ("paid_course", "paid_lesson", "payment_method")
     ordering_fields = ("payment_date",)
+
+
+class PaymentCreateAPIView(generics.CreateAPIView):
+    queryset = Payment.objects.all()
+    serializer_class = PaymentSerializer
+
+    def perform_create(self, serializer):
+        payment = serializer.save(user=self.request.user)
+        if payment.payment_method == "transfer":
+            if payment.paid_course:
+                product_name = payment.paid_course.title
+            elif payment.paid_lesson:
+                product_name = payment.paid_lesson.title
+            else:
+                product_name = "Оплата обучения"
+
+            product_id = create_stripe_product(product_name)
+            price_id = create_stripe_price(payment.amount, product_id)
+            session_id, payment_link = create_stripe_session(price_id)
+
+            payment.session_id = session_id
+            payment.payment_link = payment_link
+            payment.save()
