@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 # Загружаем переменные из .env
 load_dotenv()
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     # стандартные приложения Django...
     "rest_framework",
     "django_filters",
+    "rest_framework_simplejwt",
     "users",
     "materials"
 ]
@@ -136,9 +138,9 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 # Путь к корневой папке static
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
+# STATICFILES_DIRS = [
+#     BASE_DIR / "static",
+# ]
 
 # URL-адрес для доступа к медиафайлам через браузер
 MEDIA_URL = '/media/'
@@ -160,4 +162,18 @@ MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
+}
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
