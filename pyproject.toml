@@ -5,13 +5,22 @@ description = ""
 authors = [
     {name = "alex_svch_777",email = "logger_77@mail.ru"}
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.14,<4.0"
 dependencies = [
-    "django (>=6.1.4,<7.0.0)",
+    "django (>=5.2,<6.1)",
     "djangorestframework (>=3.18.3,<4.0.0)",
     "psycopg2-binary (>=2.9.13,<3.0.0)",
     "python-dotenv (>=1.2.4,<2.0.0)",
-    "pillow (>=13.0.0,<14.0.0)"
+    "pillow (>=13.0.0,<14.0.0)",
+    "djangorestframework-stubs (>=3.18.2,<4.0.0)",
+    "django-filter (>=26.2,<27.0)",
+    "djangorestframework-simplejwt (>=5.5.1,<6.0.0)",
+    "drf-spectacular (>=0.30.0,<0.31.0)",
+    "drf-spectacular-sidecar (>=2026.10.1,<2027.0.0)",
+    "stripe (>=17.1.0,<18.0.0)",
+    "celery (>=5.7.0,<6.0.0)",
+    "redis (>=8.2.0,<9.0.0)",
+    "django-celery-beat (>=2.9.0,<3.0.0)"
 ]
 
 
@@ -23,7 +32,8 @@ build-backend = "poetry.core.masonry.api"
 dev = [
     "flake8 (>=7.5.0,<8.0.0)",
     "black (>=26.10.1,<27.0.0)",
-    "flake8-pyproject (>=1.2.4,<2.0.0)"
+    "flake8-pyproject (>=1.2.4,<2.0.0)",
+    "coverage (>=7.18.0,<8.0.0)"
 ]
 
 [tool.black]
