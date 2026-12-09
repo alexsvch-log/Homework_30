@@ -12,3 +12,6 @@ media/
 /.coverage
 /htmlcov/
 /.coverage
+/celerybeat-schedule
+/celerybeat-schedule-shm
+/celerybeat-schedule-wal

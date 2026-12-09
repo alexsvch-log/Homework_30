@@ -3,6 +3,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import generics, viewsets
 from rest_framework.permissions import IsAuthenticated
+from datetime import timedelta
+
+from django.utils import timezone
+from materials.tasks import send_course_update_email
 
 from materials.models import Course, Lesson, Subscription
 from materials.paginators import MaterialsPagination
@@ -36,6 +40,12 @@ class CourseViewSet(viewsets.ModelViewSet):
             self.permission_classes = [IsAuthenticated, ~IsModer, IsOwner]
         return [permission() for permission in self.permission_classes]
 
+    def perform_update(self, serializer):
+        previous_updated_at = serializer.instance.updated_at
+        course = serializer.save()
+        if timezone.now() - previous_updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
+
 
 class LessonCreateAPIView(generics.CreateAPIView):
     queryset = Lesson.objects.all()
@@ -43,7 +53,11 @@ class LessonCreateAPIView(generics.CreateAPIView):
     permission_classes = [IsAuthenticated, ~IsModer]
 
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
+        lesson = serializer.save(owner=self.request.user)
+        course = lesson.course
+        if timezone.now() - course.updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
+        course.save(update_fields=["updated_at"])
 
 
 class LessonListAPIView(generics.ListAPIView):
@@ -70,6 +84,13 @@ class LessonUpdateAPIView(generics.UpdateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated, IsModer | IsOwner]
+
+    def perform_update(self, serializer):
+        lesson = serializer.save()
+        course = lesson.course
+        if timezone.now() - course.updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
+        course.save(update_fields=["updated_at"])
 
 
 class LessonDestroyAPIView(generics.DestroyAPIView):
