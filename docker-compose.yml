@@ -44,6 +44,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s = socket.create_connection(('127.0.0.1', 8000), 2); s.close()\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   celery:
     build: .
@@ -71,6 +76,8 @@ services:
       db:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      backend:
         condition: service_healthy
 
 volumes:
