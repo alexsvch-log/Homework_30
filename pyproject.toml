@@ -5,7 +5,7 @@ description = ""
 authors = [
     {name = "alex_svch_777",email = "logger_77@mail.ru"}
 ]
-requires-python = ">=3.14,<4.0"
+requires-python = ">=3.12,<4.0"
 dependencies = [
     "django (>=5.2,<6.1)",
     "djangorestframework (>=3.18.3,<4.0.0)",
