@@ -141,10 +141,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
-# Путь к корневой папке static
-# STATICFILES_DIRS = [
-#     BASE_DIR / "static",
-# ]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+# Саму папку static создавать вручную не нужно — Django создаст её автоматически на сервере,
+# когда запустим сбор статики
 
 # URL-адрес для доступа к медиафайлам через браузер
 MEDIA_URL = '/media/'
