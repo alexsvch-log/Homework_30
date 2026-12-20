@@ -27,7 +27,7 @@
 
 ### 1. Клонирование репозитория
 ```bash
-git clone https://github.com
+git clone https://github.com\alexsvch-log/Homework_30.git
 cd Homework_30
 ```
 
@@ -64,8 +64,8 @@ docker compose up -d --build
 
 ## Настройка CI/CD и деплоя на сервер (Yandex Cloud)
 Проект развёрнут на облачном сервере Ubuntu 24.04 LTS (`http://153.51.176.254`):
-* **Документация API на сервере:** `http://153.51.176`
-* **Админ-панель на сервере:** `http://153.51.176`
+* **Документация API на сервере:** `http://153.51.176.254/api/docs/`
+* **Админ-панель на сервере:** `http://153.51.176.254/admin/`
 
 ### Как работает автоматический деплой (`.github/workflows/ci-cd.yml`)
 1. В **GitHub Secrets** добавлены переменные `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY` и `STRIPE_API_KEY`.
