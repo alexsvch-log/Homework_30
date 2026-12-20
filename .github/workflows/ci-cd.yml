@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - develop
-      - feature/homework_30_docker_2
+      - feature/coursework_docker_deploy
   pull_request:
     branches:
       - main
@@ -72,13 +72,24 @@ jobs:
           CELERY_RESULT_BACKEND: redis://localhost:6379/0
         run: poetry run python manage.py test
 
-  deploy:
+  build-docker:
     needs: test-and-lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t lms-backend:test .
+
+  deploy:
+    needs: build-docker
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to Yandex Cloud server via SSH
+      - name: Deploy to Yandex Cloud server via Docker Compose
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -86,9 +97,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /home/alex_svch/Homework_30
+            git fetch origin
+            git checkout ${{ github.ref_name }}
             git pull origin ${{ github.ref_name }}
-            source .venv/bin/activate
-            poetry install --no-root --only main
-            python manage.py migrate
-            python manage.py collectstatic --noinput
-            sudo systemctl restart gunicorn celery celerybeat
+            docker compose up -d --build
